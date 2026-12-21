@@ -1,22 +1,21 @@
-const data=[
-['Turkey Trainings','Live website','Students can explore study options in Türkiye, browse professional courses and find a route into pilot training. I used a rotating globe and flight-board details to connect those paths.'],
-['Manhattan Espresso Cafe','Café concept','A one-page concept for a Midtown espresso bar. The menu, café story and directions share a warm coffee palette and a single scroll. The product visuals are concepts.'],
-['Selim Sensei','In progress','A choice between yoga and martial arts sets the direction of the visit. One path opens into light, the other leads down to the dojo. Trainer content is still pending.']]
 const dialog=$('dialog'),detail=$('#detail')
 
-data.forEach(([name,status,desc],i)=>{
+$('#work sup').textContent=String(projects.length).padStart(2,'0')
+projects.forEach(({name,status,description:desc,image,url})=>{
  let card=document.createElement('button')
  card.className='card'
- let img='<img src="assets/'+i+'.jpg" alt="'+name+' homepage">'
+ let img='<img src="'+image+'" alt="'+name+' homepage">'
  card.innerHTML='<span class="media">'+img+'</span><strong>'+name+'</strong><small>'+status+'</small>'
  $('.grid').append(card)
- card.onclick=()=>{detail.innerHTML=img+'<article><small>'+status+'</small><h2>'+name+'</h2><p>'+desc+'</p>'+(i?'':'<a class="pill" target="_blank" rel="noopener" href="https://bm264847-png.github.io/">Visit site ↗</a>')+'</article>';dialog.showModal()}
+ card.onclick=()=>{detail.innerHTML=img+'<article><small>'+status+'</small><h2>'+name+'</h2><p>'+desc+'</p>'+(!url?'':'<a class="pill" target="_blank" rel="noopener" href="'+url+'">Visit site ↗</a>')+'</article>';dialog.showModal()}
 })
+// Never replay removed projects in the prerecorded reel.
+if(![0,1,2].every(n=>projects.some(item=>item.reelSlot===n)))$('#show').style.display='none'
 $('#show').onclick=()=>{
  detail.className='reel'
  detail.innerHTML='<video playsinline autoplay muted controls loop src="assets/reel.mp4" aria-label="Website showreel"></video><div></div>'
  let video=$('#detail video'), caption=$('#detail div')
- function label(){if(!video.isConnected)return;let k=Math.min(2,Math.floor(video.currentTime/3.75));caption.textContent=data[k][0]+' · '+data[k][1]}
+ function label(){if(!video.isConnected)return;let k=Math.min(2,Math.floor(video.currentTime/3.75));const item=projects.find(p=>p.reelSlot===k);caption.textContent=item?item.name+' · '+item.status:''}
  label();video.ontimeupdate=label;dialog.showModal()
 }
 $('.close').onclick=()=>dialog.close()
@@ -26,13 +25,6 @@ const menu=$('nav'),toggle=$('#toggle')
 function toggleMenu(){let b=document.body.classList.toggle('open');menu.inert=!b;toggle.setAttribute('aria-expanded',b)}
 toggle.onclick=toggleMenu
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.inert)toggleMenu()})
-let audio
-$('#sound').onclick=function(){
- if(!audio){audio=new AudioContext;for(let f of [55,82.41,110.1,164.81,220.3]){
- let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.value=3/f;o.connect(g).connect(audio.destination);o.start()}}
- else if(this.getAttribute('aria-pressed')==='true')audio.suspend();else audio.resume()
- this.setAttribute('aria-pressed',this.getAttribute('aria-pressed')!=='true')
-}
 $('#copy').onclick=async function(){let old=this.textContent;try{await navigator.clipboard.writeText('ahmedaburokko@gmail.com');this.textContent='Email copied ✓';setTimeout(()=>this.textContent=old,1600)}catch{location.href='mailto:ahmedaburokko@gmail.com'}}
 let reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>{reduce=e.matches;stop()})

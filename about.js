@@ -27,9 +27,16 @@ profile.onpointercancel=()=>drag=null
 
 $('#left').onclick=()=>change(-1);$('#right').onclick=()=>change(1)
 addEventListener('keydown',e=>{if(p>.8&&scrollY<$('#start').offsetHeight-H*.7&&e.key.startsWith('Arrow')&&['Left','Right'].includes(e.key.slice(5)))change(e.key==='ArrowLeft'?-1:1)})
-const projects=['Turkey Trainings','Manhattan Espresso Cafe','Selim Sensei']
+$('#siteList h2 span').textContent='✳  '+String(projects.length).padStart(2,'0')
+for(const item of projects){
+ const link=document.createElement('a'),tag=document.createElement('span')
+ link.href=item.url||'index.html#work'
+ if(item.url){link.target='_blank';link.rel='noopener'}
+ link.textContent=item.name+' ';tag.textContent=item.status+' ↗'
+ link.append(tag);$('#siteList').append(link)
+}
 for(let i=0;i<3;i++){
- let items=projects.map((_,j)=>'<a href="index.html#work">'+projects[(j+i)%3]+'</a>').join('')
+ let items=projects.map((_,j)=>'<a href="index.html#work">'+projects[(j+i)%projects.length].name+'</a>').join('')
  $('#ticker').insertAdjacentHTML('beforeend','<div class="line">'+items.repeat(4)+'</div>')
 }
 $('.index').onpointermove=e=>{let r=$('#spectral').getBoundingClientRect();$('#spectral').style.cssText='--u:'+(e.clientX-r.left)+'px;--v:'+(e.clientY-r.top)+'px'}
@@ -76,13 +83,6 @@ for(const event of ['wheel','touchstart','keydown'])addEventListener(event,e=>{i
 document.addEventListener('click',e=>{if(!play.contains(e.target))pauseLight()})
 document.querySelectorAll('a[href^="#"]').forEach(el=>el.onclick=e=>{e.preventDefault();if(!menu.inert)toggleMenu();go($(el.hash).offsetTop)})
 $('form').onsubmit=e=>{e.preventDefault();location.href='mailto:ahmedaburokko@gmail.com?body='+encodeURIComponent($('#note').value)}
-let audio
-$('#sound').onclick=function(){
- if(!audio){audio=new AudioContext;for(let f of [55,82.41,110.1,164.81,220.3]){
- let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.value=3/f;o.connect(g).connect(audio.destination);o.start()}}
- else if(this.getAttribute('aria-pressed')==='true')audio.suspend();else audio.resume()
- this.setAttribute('aria-pressed',this.getAttribute('aria-pressed')!=='true')
-}
 let overscroll=0
 addEventListener('wheel',e=>{
  if(scrollY+innerHeight>=document.documentElement.scrollHeight-2&&e.deltaY>0&&menu.inert){
