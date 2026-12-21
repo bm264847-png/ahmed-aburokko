@@ -19,8 +19,8 @@ const projects = [
   {
     "name": "Selim Sensei",
     "status": "In progress",
-    "description": "A choice between yoga and martial arts sets the direction of the visit. One path opens into light, the other leads down to the dojo. Trainer content is still pending.",
-    "image": "assets/2.jpg",
+    "description": "Choose yoga by the water or martial arts in the dojo. I designed the split screen so your choice sets the pace of the scroll, from a quiet walk to a descent through a torchlit hall. Trainer content is still pending.",
+    "image": "assets/2.jpg?v=dojo",
     "url": "",
     "reelSlot": 2
   }

@@ -13,7 +13,7 @@ projects.forEach(({name,status,description:desc,image,url})=>{
 if(![0,1,2].every(n=>projects.some(item=>item.reelSlot===n)))$('#show').style.display='none'
 $('#show').onclick=()=>{
  detail.className='reel'
- detail.innerHTML='<video playsinline autoplay muted controls loop src="assets/reel.mp4" aria-label="Website showreel"></video><div></div>'
+ detail.innerHTML='<video playsinline autoplay muted controls loop src="assets/reel.mp4?v=dojo" aria-label="Website showreel"></video><div></div>'
  let video=$('#detail video'), caption=$('#detail div')
  function label(){if(!video.isConnected)return;let k=Math.min(2,Math.floor(video.currentTime/3.75));const item=projects.find(p=>p.reelSlot===k);caption.textContent=item?item.name+' · '+item.status:''}
  label();video.ontimeupdate=label;dialog.showModal()
