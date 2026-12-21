@@ -60,31 +60,71 @@ function createPerformer(im){
  const shoulder=trunk.geometry.attributes.position,bindPose=shoulder.array.slice()
  const rest=head.geometry.attributes.position.array.slice(),pos=head.geometry.attributes.position
  const eyeUV=head.geometry.attributes.uv,original=eyeUV.array.slice()
+ const armPos=armBase.geometry.attributes.position,armRest=armPos.array.slice()
+ const hand=forearm.geometry.attributes.position,handRest=hand.array.slice()
+ const pivot=new T.Vector3(1158,412,160).sub(bind)
+ const wrist=new T.Quaternion(),local=new T.Vector3()
  function update(p,t){
-  const curl=1-ease(.036,.222,p),look=1-ease(.074,.248,p)
-  const catchUp=.012*Math.exp(-(((p-.219)/.024)**2))
-  const breathing=1.4*Math.sin(t*1.85)*(1-ease(.195,.235,p))
+  // Lead with the eyes and clavicle. The hand follows the elbow and
+  // settles a little later, sharing the same transform as the light.
+  const wave=(a,b)=>ease(a,b,p)
+  const breath=quiet?0:Math.sin(t*1.49-.5)+.17*Math.sin(t*2.98)
+  const inhale=wave(.012,.083)-wave(.154,.266)
+  const shrug=wave(.039,.172)-wave(.181,.285)
+  const start=wave(.008,.054)-wave(.054,.097)
+  const reach=wave(.053,.205),settle=wave(.192,.247)
+  const lift=wave(.035,.19),bend=1-reach
+  const send=wave(.225,.322)-wave(.33,.42)
+  const dx=-43*(1-lift)+17*shrug-6*start+7*send
+  const dy=63*(1-lift)-26*shrug+11*start-2.7*breath-41*send
+  const rise=-9*inhale-2.9*breath
+  const swing=quiet?0:Math.sin(1.03*t)*1.8
   for(let i=0;i<shoulder.count;i++){
    const a=bindPose[3*i],b=bindPose[3*i+1]
-   const weight=ease(750,1050,a)*ease(440,550,b)*(1-ease(640,790,b))
-   shoulder.setY(i,b+weight*curl*11+breathing*ease(300,450,b)*(1-ease(450,780,b)))
+   const weight=ease(790,1125,a)*ease(438,620,b)
+   const chest=ease(300,475,b)*(1-ease(520,920,b))
+   shoulder.setX(i,a+weight*dx*.64+swing*chest)
+   shoulder.setY(i,b+weight*dy*.67+rise*chest)
   }
   shoulder.needsUpdate=true
+  for(let i=0;i<armPos.count;i++){
+   const x=armRest[i*3],y=armRest[i*3+1]
+   const f=.64+.36*ease(1065,1180,x)
+   armPos.setXY(i,x+dx*f,y+dy*f+rise*(1-f))
+  }
+  armPos.needsUpdate=true
+  // Rotate the fist about its own wrist, with a smooth skin transition.
+  wrist.setFromEuler(new T.Euler(-.12*bend,.15*bend,
+   .17*bend-.082*(wave(.095,.19)-wave(.192,.243))+.006*breath))
+  function flex(v){
+   const weight=1-ease(380,486,v.y+bind.y)
+   local.copy(v).sub(pivot).applyQuaternion(wrist).add(pivot)
+   return v.lerp(local,weight)
+  }
+  const vertex=new T.Vector3()
+  for(let i=0;i<hand.count;i++){
+   flex(vertex.fromArray(handRest,i*3))
+   hand.setXYZ(i,vertex.x,vertex.y,vertex.z)
+  }
+  hand.needsUpdate=true
   forearm.position.copy(bind)
-  forearm.position.y+=curl*24
-  forearm.position.x-=curl*10
-  forearm.rotation.set(-.28*curl,.055*curl,-.755*curl+catchUp,'ZXY')
+  forearm.position.x+=dx
+  forearm.position.y+=dy
+  forearm.rotation.set(-.39*bend-.063*inhale,.09*bend,
+   -.67*bend-.041*start+.048*(reach-settle)+.034*send+.005*breath,'ZXY')
   forearm.updateMatrixWorld()
-  head.position.set(685+2*look,333+2*look+breathing,63)
-  head.rotation.set(-.086*look+.009*ease(.249,.308,p),-.027*look,.01*look,'YXZ')
+  const look=1-wave(.045,.216),gaze=1-wave(.022,.145)
+  const chin=wave(.217,.307)
+  head.position.set(685-5*look+swing,339+5*look+rise*.72,63)
+  head.rotation.set(-.135*look+.063*chin-.018*start+.004*breath,-.054*look+.017*chin,.032*look-.012*inhale,'YXZ')
   for(let i=0;i<pos.count;i++){
    const x=rest[3*i]+685,y=rest[3*i+1]+345
-   const eye=Math.exp(-((y-230)**2/118+Math.min((x-671)**2,(x-767)**2)/240))
-   eyeUV.setXY(i,original[2*i]+eye*look*3.4/1672,original[2*i+1]+eye*look*2.2/941)
+   const eye=Math.exp(-((y-230)**2/100+Math.min((x-671)**2,(x-767)**2)/218))
+   eyeUV.setXY(i,original[2*i]+eye*gaze*3.6/1672,original[2*i+1]+eye*gaze*3.3/941)
   }
   eyeUV.needsUpdate=true
   gpu.render(world,camera)
-  return (x,y,z=175)=>{let v=new T.Vector3(x,y,z).sub(bind).applyMatrix4(forearm.matrixWorld);return [v.x,v.y]}
+  return (x,y,z=175)=>{const v=flex(new T.Vector3(x,y,z).sub(bind)).applyMatrix4(forearm.matrixWorld);return [v.x,v.y]}
  }
  return update
 }

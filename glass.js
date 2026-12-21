@@ -192,7 +192,7 @@ function heartSequence(p,t){
   if(u<=1){
    // Round the shoulder and elbow before running up the forearm.
    let v=u*4,i=Math.min(3,Math.floor(v)),z=v-i
-   const knots=[[526,668],[707,636],[995,575],[1167,725],joint(1195,502),joint(1116,287),joint(1090,150)]
+   const knots=[[526,668],[707,636],[995,575],joint(1167,725,120),joint(1195,502),joint(1116,287),joint(1090,150)]
    return point(...[0,1].map(j=>{
     const [a,b,c,d]=knots.slice(i,i+4).map(k=>k[j])
     return b+.5*z*((c-a)+z*((2*a-5*b+4*c-d)+z*(3*b-a-3*c+d)))
